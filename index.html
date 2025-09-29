@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Máquina do Tempo do Dinheiro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .chart-bar {
+            transition: height 0.3s ease-out, background-color 0.3s ease-out;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            background: #4f46e5;
+            cursor: pointer;
+            border-radius: 50%;
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            background: #4f46e5;
+            cursor: pointer;
+            border-radius: 50%;
+        }
+        .toggle-btn {
+            transition: background-color 0.2s, color 0.2s;
+        }
+        .toggle-btn.active {
+            background-color: #4f46e5;
+            color: white;
+        }
+        .toggle-btn:not(.active) {
+            background-color: #374151;
+            color: #9CA3AF;
+        }
+        .input-group:disabled, .input-group input:disabled, .input-group button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .target-variable {
+            background-color: #1e293b !important;
+            color: #94a3b8 !important;
+            border: 1px dashed #4f46e5;
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-white flex items-center justify-center min-h-screen p-4">
+
+    <div class="w-full max-w-6xl bg-gray-800 rounded-2xl shadow-2xl p-6 md:p-8">
+
+        <header class="text-center mb-8">
+            <h1 class="text-3xl md:text-4xl font-bold text-indigo-400">A Máquina do Tempo do Dinheiro</h1>
+            <p class="text-gray-400 mt-2">Um laboratório de Matemática Financeira</p>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-5 gap-8">
+
+            <!-- Painel de Controle -->
+            <div class="lg:col-span-2 bg-gray-700/50 p-6 rounded-lg">
+                <div class="mb-6">
+                    <label for="calculationMode" class="text-2xl font-bold">O que quer descobrir?</label>
+                    <select id="calculationMode" class="w-full p-2 mt-2 bg-gray-800 text-white rounded-md border border-gray-600">
+                        <option value="montante">Montante Final</option>
+                        <option value="capital">Capital Inicial</option>
+                        <option value="taxa">Taxa de Juros</option>
+                        <option value="tempo">Tempo</option>
+                    </select>
+                </div>
+
+                <div class="space-y-4 pt-4 border-t border-gray-600">
+                    <div id="capitalGroup" class="input-group">
+                        <label for="capitalInput" class="font-bold flex justify-between items-center"><span>Capital Inicial (R$):</span> <input id="capitalInput" type="number" class="w-28 bg-gray-800 text-white text-right p-1 rounded" value="1000" step="100"></label>
+                        <input id="capitalSlider" type="range" min="100" max="10000" value="1000" step="100" class="w-full h-2 bg-gray-600 rounded-lg appearance-none cursor-pointer mt-2">
+                    </div>
+                     <div id="montanteGroup" class="input-group">
+                        <label for="montanteInput" class="font-bold flex justify-between items-center"><span>Montante Final (R$):</span> <input id="montanteInput" type="number" class="w-28 bg-gray-800 text-white text-right p-1 rounded" value="2000" step="100"></label>
+                        <input id="montanteSlider" type="range" min="100" max="50000" value="2000" step="100" class="w-full h-2 bg-gray-600 rounded-lg appearance-none cursor-pointer mt-2">
+                    </div>
+                    <div id="tempoGroup" class="input-group">
+                        <label for="timeInput" class="font-bold flex justify-between items-center"><span>Tempo:</span> <input id="timeInput" type="number" class="w-28 bg-gray-800 text-white text-right p-1 rounded" value="10"></label>
+                        <div class="flex mt-2 rounded-md overflow-hidden text-sm">
+                            <button id="timePeriodMonthlyBtn" class="toggle-btn w-1/2 p-1 font-bold">Meses</button>
+                            <button id="timePeriodAnnualBtn" class="toggle-btn w-1/2 p-1 font-bold active">Anos</button>
+                        </div>
+                    </div>
+                    <div id="taxaGroup" class="input-group">
+                        <label for="interestRateInput" class="font-bold flex justify-between items-center"><span>Taxa de Juros (%):</span> <input id="interestRateInput" type="number" class="w-28 bg-gray-800 text-white text-right p-1 rounded" value="5" step="0.1"></label>
+                        <div class="flex mt-2 rounded-md overflow-hidden text-sm">
+                            <button id="interestPeriodMonthlyBtn" class="toggle-btn w-1/2 p-1 font-bold">Mensal</button>
+                            <button id="interestPeriodAnnualBtn" class="toggle-btn w-1/2 p-1 font-bold active">Anual</button>
+                        </div>
+                    </div>
+                    <div id="inflacaoGroup" class="input-group">
+                        <label for="inflationRateInput" class="font-bold flex justify-between items-center"><span>Taxa de Inflação (%):</span> <input id="inflationRateInput" type="number" class="w-28 bg-gray-800 text-white text-right p-1 rounded" value="2" step="0.1"></label>
+                         <div class="flex mt-2 rounded-md overflow-hidden text-sm">
+                            <button id="inflationPeriodMonthlyBtn" class="toggle-btn w-1/2 p-1 font-bold">Mensal</button>
+                            <button id="inflationPeriodAnnualBtn" class="toggle-btn w-1/2 p-1 font-bold active">Anual</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-8 pt-6 border-t border-gray-600 space-y-4">
+                     <div>
+                        <label class="font-bold">Tipo de Juros:</label>
+                        <div class="flex mt-2 rounded-md overflow-hidden">
+                            <button id="simpleInterestBtn" class="toggle-btn w-1/2 p-2 font-bold active">Simples</button>
+                            <button id="compoundInterestBtn" class="toggle-btn w-1/2 p-2 font-bold">Compostos</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Painel de Resultados -->
+            <div class="lg:col-span-3 bg-gray-900/40 p-6 rounded-lg">
+                <h2 class="text-2xl font-bold mb-6 text-center">Resultados da Viagem:</h2>
+                <div class="flex justify-around items-end h-64 border-b-2 border-gray-600 pb-2">
+                    <div class="text-center w-1/3">
+                        <p id="capitalValueText" class="font-bold text-sm md:text-base">R$ 1000</p>
+                        <div class="h-full flex items-end justify-center">
+                            <div id="barCapital" class="chart-bar w-12 bg-blue-500 rounded-t-lg" title="Capital Inicial"></div>
+                            <div id="barPowerCapital" class="ml-2 w-12 h-full flex items-end justify-center">
+                                <div id="barPowerCapitalContent" class="chart-bar w-full bg-yellow-500 rounded-t-lg" title="Poder de Compra do Capital"></div>
+                            </div>
+                        </div>
+                        <p class="text-xs mt-1">Capital Inicial</p>
+                    </div>
+                    <div class="text-center w-1/3">
+                         <p id="montanteValueText" class="font-bold text-sm md:text-base">R$ 2000</p>
+                        <div class="h-full flex items-end justify-center">
+                            <div id="barMontante" class="chart-bar w-12 bg-green-500 rounded-t-lg" title="Montante Final"></div>
+                            <div id="barPowerMontante" class="ml-2 w-12 h-full flex items-end justify-center">
+                                <div id="barPowerMontanteContent" class="chart-bar w-full bg-yellow-500 rounded-t-lg" title="Poder de Compra do Montante"></div>
+                            </div>
+                        </div>
+                        <p class="text-xs mt-1">Montante Final</p>
+                    </div>
+                </div>
+                 <div id="legend" class="flex justify-center mt-2 text-xs text-gray-400">
+                    <div class="flex items-center mx-2"><div class="w-3 h-3 rounded-sm bg-blue-500 mr-1"></div>Capital</div>
+                    <div class="flex items-center mx-2"><div class="w-3 h-3 rounded-sm bg-green-500 mr-1"></div>Montante</div>
+                    <div id="legendPower" class="flex items-center mx-2"><div class="w-3 h-3 rounded-sm bg-yellow-500 mr-1"></div>Poder de Compra</div>
+                </div>
+                
+                 <div class="mt-8 bg-gray-700/50 p-6 rounded-lg">
+                    <h3 class="text-xl font-bold mb-2 text-indigo-400">Conclusão da Viagem no Tempo:</h3>
+                    <p id="summaryText" class="text-gray-300"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const calculationMode = document.getElementById('calculationMode');
+        
+        const capitalGroup = document.getElementById('capitalGroup');
+        const montanteGroup = document.getElementById('montanteGroup');
+        const taxaGroup = document.getElementById('taxaGroup');
+        const tempoGroup = document.getElementById('tempoGroup');
+        
+        const capitalInput = document.getElementById('capitalInput');
+        const capitalSlider = document.getElementById('capitalSlider');
+        const montanteInput = document.getElementById('montanteInput');
+        const montanteSlider = document.getElementById('montanteSlider');
+        const timeInput = document.getElementById('timeInput');
+        const interestRateInput = document.getElementById('interestRateInput');
+        const simpleInterestBtn = document.getElementById('simpleInterestBtn');
+        const compoundInterestBtn = document.getElementById('compoundInterestBtn');
+        const timePeriodMonthlyBtn = document.getElementById('timePeriodMonthlyBtn');
+        const timePeriodAnnualBtn = document.getElementById('timePeriodAnnualBtn');
+        const interestPeriodMonthlyBtn = document.getElementById('interestPeriodMonthlyBtn');
+        const interestPeriodAnnualBtn = document.getElementById('interestPeriodAnnualBtn');
+        const inflationRateInput = document.getElementById('inflationRateInput');
+        const inflationPeriodMonthlyBtn = document.getElementById('inflationPeriodMonthlyBtn');
+        const inflationPeriodAnnualBtn = document.getElementById('inflationPeriodAnnualBtn');
+
+        const barCapital = document.getElementById('barCapital');
+        const barPowerCapitalContent = document.getElementById('barPowerCapitalContent');
+        const barMontante = document.getElementById('barMontante');
+        const barPowerMontanteContent = document.getElementById('barPowerMontanteContent');
+        
+        const capitalValueText = document.getElementById('capitalValueText');
+        const montanteValueText = document.getElementById('montanteValueText');
+        const summaryText = document.getElementById('summaryText');
+        
+        let interestType = 'simple';
+        let interestPeriod = 'annual';
+        let inflationPeriod = 'annual';
+        let timePeriod = 'annual';
+        let currentMode = 'montante';
+
+        function setCalculationMode() {
+            currentMode = calculationMode.value;
+            
+            const groups = {
+                capital: capitalGroup,
+                montante: montanteGroup,
+                taxa: taxaGroup,
+                tempo: tempoGroup
+            };
+
+            // Reset all groups first
+            for (const key in groups) {
+                groups[key].style.opacity = 1;
+                groups[key].querySelectorAll('input, button').forEach(el => {
+                    el.disabled = false;
+                    el.classList.remove('target-variable');
+                });
+            }
+
+            // Now, disable only the inputs of the target group
+            const targetGroup = groups[currentMode];
+            targetGroup.style.opacity = 0.6;
+            targetGroup.querySelectorAll('input').forEach(el => {
+                el.disabled = true;
+                el.classList.add('target-variable');
+            });
+            
+            calculateAndRender();
+        }
+
+        function calculateAndRender() {
+            let capital, montante, taxa, tempoAnos;
+            
+            // CONVERSÃO DE TAXAS E TEMPO
+            const getInputInterestRate = () => {
+                const rate = parseFloat(interestRateInput.value) / 100;
+                if (interestPeriod === 'monthly') {
+                    return interestType === 'simple' ? rate * 12 : Math.pow(1 + rate, 12) - 1;
+                }
+                return rate;
+            };
+
+            const getInputInflationRate = () => {
+                 const rate = parseFloat(inflationRateInput.value) / 100;
+                 return inflationPeriod === 'monthly' ? Math.pow(1 + rate, 12) - 1 : rate;
+            };
+
+            const getInputTimeInYears = () => {
+                const timeValue = parseFloat(timeInput.value);
+                return timePeriod === 'monthly' ? timeValue / 12 : timeValue;
+            };
+
+            const annualInflationRate = getInputInflationRate();
+
+            // CÁLCULO INVERSO
+            switch (currentMode) {
+                case 'montante':
+                    capital = parseFloat(capitalInput.value);
+                    tempoAnos = getInputTimeInYears();
+                    taxa = getInputInterestRate();
+                    if (interestType === 'simple') {
+                        montante = capital * (1 + taxa * tempoAnos);
+                    } else {
+                        montante = capital * Math.pow(1 + taxa, tempoAnos);
+                    }
+                    montanteInput.value = montante.toFixed(2);
+                    montanteSlider.value = montante;
+                    break;
+                case 'capital':
+                    montante = parseFloat(montanteInput.value);
+                    tempoAnos = getInputTimeInYears();
+                    taxa = getInputInterestRate();
+                    if (interestType === 'simple') {
+                        capital = montante / (1 + taxa * tempoAnos);
+                    } else {
+                        capital = montante / Math.pow(1 + taxa, tempoAnos);
+                    }
+                    capitalInput.value = capital.toFixed(2);
+                    capitalSlider.value = capital;
+                    break;
+                case 'taxa':
+                    capital = parseFloat(capitalInput.value);
+                    montante = parseFloat(montanteInput.value);
+                    tempoAnos = getInputTimeInYears();
+                    let annualTaxa;
+                    if(tempoAnos <= 0 || capital <= 0) {
+                        annualTaxa = 0;
+                    } else if (interestType === 'simple') {
+                        annualTaxa = ((montante / capital) - 1) / tempoAnos;
+                    } else {
+                        annualTaxa = Math.pow(montante / capital, 1 / tempoAnos) - 1;
+                    }
+                    
+                    if (interestPeriod === 'monthly') {
+                         taxa = interestType === 'simple' ? annualTaxa / 12 : Math.pow(1 + annualTaxa, 1/12) - 1;
+                    } else {
+                        taxa = annualTaxa;
+                    }
+                    interestRateInput.value = (taxa * 100).toFixed(2);
+                    break;
+                case 'tempo':
+                    capital = parseFloat(capitalInput.value);
+                    montante = parseFloat(montanteInput.value);
+                    taxa = getInputInterestRate();
+                    if(taxa <= 0 || capital <= 0 || montante < capital) {
+                        tempoAnos = Infinity;
+                    } else if (interestType === 'simple') {
+                        tempoAnos = ((montante / capital) - 1) / taxa;
+                    } else {
+                        tempoAnos = Math.log(montante / capital) / Math.log(1 + taxa);
+                    }
+                    
+                    const tempoDisplay = timePeriod === 'monthly' ? tempoAnos * 12 : tempoAnos;
+                    timeInput.value = isFinite(tempoDisplay) ? tempoDisplay.toFixed(2) : "N/A";
+                    break;
+            }
+
+            // ATUALIZAÇÃO VISUAL (GRÁFICOS E TEXTO)
+            const finalCapital = parseFloat(capitalInput.value);
+            const finalMontante = parseFloat(montanteInput.value);
+            const finalTempoAnos = getInputTimeInYears();
+            const juros = finalMontante - finalCapital;
+
+            const powerCapital = finalCapital / Math.pow(1 + annualInflationRate, finalTempoAnos);
+            const powerMontante = finalMontante / Math.pow(1 + annualInflationRate, finalTempoAnos);
+
+            const maxChartValue = Math.max(finalCapital, finalMontante, 200);
+            barCapital.style.height = `${(finalCapital / maxChartValue) * 100}%`;
+            barMontante.style.height = `${(finalMontante / maxChartValue) * 100}%`;
+            barPowerCapitalContent.style.height = `${(powerCapital / maxChartValue) * 100}%`;
+            barPowerMontanteContent.style.height = `${(powerMontante / maxChartValue) * 100}%`;
+
+            capitalValueText.textContent = `R$ ${finalCapital.toFixed(0)}`;
+            montanteValueText.textContent = `R$ ${finalMontante.toFixed(0)}`;
+
+            summaryText.innerHTML = `Com um capital de <strong>R$ ${finalCapital.toFixed(2)}</strong>, a uma taxa de juros de <strong>${(parseFloat(interestRateInput.value)).toFixed(2)}%</strong> ao <strong>${interestPeriod === 'monthly' ? 'mês' : 'ano'}</strong> (${interestType}), durante <strong>${parseFloat(timeInput.value).toFixed(1)} ${timePeriod === 'monthly' ? 'meses' : 'anos'}</strong>, o montante final será de <strong>R$ ${finalMontante.toFixed(2)}</strong>, gerando um total de <strong>R$ ${juros.toFixed(2)}</strong> em juros. O poder de compra real do montante será de <strong>R$ ${powerMontante.toFixed(2)}</strong>.`;
+        }
+
+        // --- Event Listeners ---
+        const allInputs = document.querySelectorAll('input, select');
+        allInputs.forEach(el => {
+            el.addEventListener('input', calculateAndRender);
+            el.addEventListener('change', calculateAndRender);
+        });
+
+        simpleInterestBtn.addEventListener('click', () => {
+            interestType = 'simple'; simpleInterestBtn.classList.add('active'); compoundInterestBtn.classList.remove('active');
+            calculateAndRender();
+        });
+        compoundInterestBtn.addEventListener('click', () => {
+            interestType = 'compound'; compoundInterestBtn.classList.add('active'); simpleInterestBtn.classList.remove('active');
+            calculateAndRender();
+        });
+
+        timePeriodMonthlyBtn.addEventListener('click', () => {
+            timePeriod = 'monthly'; timePeriodMonthlyBtn.classList.add('active'); timePeriodAnnualBtn.classList.remove('active');
+            calculateAndRender();
+        });
+        timePeriodAnnualBtn.addEventListener('click', () => {
+            timePeriod = 'annual'; timePeriodAnnualBtn.classList.add('active'); timePeriodMonthlyBtn.classList.remove('active');
+            calculateAndRender();
+        });
+
+        interestPeriodMonthlyBtn.addEventListener('click', () => {
+            interestPeriod = 'monthly'; interestPeriodMonthlyBtn.classList.add('active'); interestPeriodAnnualBtn.classList.remove('active');
+            calculateAndRender();
+        });
+        interestPeriodAnnualBtn.addEventListener('click', () => {
+            interestPeriod = 'annual'; interestPeriodAnnualBtn.classList.add('active'); interestPeriodMonthlyBtn.classList.remove('active');
+            calculateAndRender();
+        });
+        
+        inflationPeriodMonthlyBtn.addEventListener('click', () => {
+            inflationPeriod = 'monthly'; inflationPeriodMonthlyBtn.classList.add('active'); inflationPeriodAnnualBtn.classList.remove('active');
+            calculateAndRender();
+        });
+        inflationPeriodAnnualBtn.addEventListener('click', () => {
+            inflationPeriod = 'annual'; inflationPeriodAnnualBtn.classList.add('active'); inflationPeriodMonthlyBtn.classList.remove('active');
+            calculateAndRender();
+        });
+        
+        calculationMode.addEventListener('change', setCalculationMode);
+
+        window.addEventListener('load', setCalculationMode);
+    </script>
+</body>
+</html>
